@@ -7,12 +7,12 @@ Turn an existing 16-character Apple gift card code into a framed image for the A
 ## Quick start
 
 1. Download [index.html](public/index.html) using GitHub’s **Download raw file** button and open it in a browser on your computer. You can also use a hosted copy.
-2. The page checks for **Scancardium** on your device. If the browser cannot find it, select a local Scancardium TTF or OTF file you have permission to use. If you already have the original standalone `GiftCard.html`, you can select that file instead. The page reads its embedded font without executing its scripts.
-3. Enter your code and choose **Generate image**. Spaces and hyphens are ignored. Lowercase letters are converted to uppercase.
+2. The page follows your system’s light or dark appearance. The scan area always uses black lettering on white. No font installation or file selection is required.
+3. Enter your code and choose **Generate**. Spaces and hyphens are ignored. Lowercase letters are converted to uppercase.
 4. On your iPhone, open the **App Store** and tap your profile picture. Choose **Redeem Gift Card or Code → Use Camera** and keep the entire black frame in view.
-5. Select **Clear** when finished. Keep exported images and printouts private because they contain the full code.
+5. Select **×** when finished. Keep exported images and printouts private because they contain the full code.
 
-The font is not bundled with this repository. You may need to select it again when you reload the page.
+If your browser can access a locally installed copy of Scancardium, the page uses it automatically. Otherwise, it draws the characters with built-in vector paths. Recognition may vary, especially with the vector lettering. The image contains framed text, not a barcode.
 
 ## If the camera does not recognize the code
 
@@ -22,9 +22,9 @@ This tool only formats existing codes. It cannot issue gift cards, check balance
 
 ## Privacy and offline use
 
-- The page contains no analytics, third-party scripts, or code that sends your redemption code or selected file to a server. It does not save codes in cookies, local storage, or IndexedDB.
+- The page contains no analytics, third-party scripts, or code that sends your redemption code to a server. It does not save codes in cookies, local storage, or IndexedDB.
 - A hosted visit sends a normal page request to the hosting provider. For offline use, download a trusted copy and disconnect before opening it. Redeeming the code on your iPhone still requires internet access.
-- To inspect network activity, open the browser’s **Network** panel, reload the page, and generate an image using the sample code. Check for outgoing requests while loading the font and exporting a PNG.
+- To inspect network activity, open the browser’s **Network** panel, reload the page, and generate an image using the sample code. Check for outgoing requests while generating and exporting a PNG.
 - Clearing the page leaves any saved images, clipboard entries, and print jobs intact. Never commit a real code or a screenshot of one.
 
 ## Deploy with Cloudflare Pages
