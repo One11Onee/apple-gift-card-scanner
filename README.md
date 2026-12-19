@@ -12,7 +12,7 @@ Turn an existing 16-character Apple gift card code into a framed image for the A
 4. On your iPhone, open the **App Store** and tap your profile picture. Choose **Redeem Gift Card or Code → Use Camera** and keep the entire black frame in view.
 5. Select **×** when finished. Keep exported images and printouts private because they contain the full code.
 
-If your browser can access a locally installed copy of Scancardium, the page uses it automatically. Otherwise, it draws the characters with built-in vector paths. Recognition may vary, especially with the vector lettering. The image contains framed text, not a barcode.
+The HTML includes the Scancardium font. The browser loads it from memory without a separate request. A successful preview shows **Scancardium** below the image. If loading fails, the page displays an error instead of substituting a different typeface. Start with **Wide 4:1** to preserve the natural character width.
 
 ## If the camera does not recognize the code
 
@@ -45,5 +45,7 @@ Only the contents of `public/` are published. Open the assigned Pages URL and te
 See the [Cloudflare Pages static HTML guide](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/) and [Git integration guide](https://developers.cloudflare.com/pages/get-started/git-integration/).
 
 ## Credits
+
+The embedded Scancardium typeface is by Apple. The [TTF file](https://github.com/diax7/redeem-apple-gift-cards-without-typing/blob/main/fonts/Scancardium_2.0.ttf) comes from a third-party repository. The font is not covered by any license granted by this project. Check applicable font permissions before redistribution.
 
 The frame design draws on [equinux’s research into App Store camera recognition](https://blog.equinux.com/2017/07/cracking-the-code-behind-apples-app-store-promo-card-design/). This independent project is not affiliated with or endorsed by Apple.
