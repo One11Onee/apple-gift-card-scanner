@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src 'self'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'">
+<title>Gift Card Scanner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#192439;font:15px/1.65 "Segoe UI",sans-serif}main{max-width:780px;margin:5vh auto;padding:20px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{font-weight:700;letter-spacing:1px}small{color:#157256;background:#dcf5eb;padding:4px 12px;border-radius:20px}h1{margin:24px 0 4px;font-size:32px}p,footer{color:#59677d;margin:4px 0 20px}section{background:white;border-radius:22px;padding:clamp(16px,4vw,32px);box-shadow:0 8px 38px #2032600b}label{font-weight:600}input,button,select{font:inherit;border:none;border-radius:11px;padding:11px 16px}input{width:100%;font:clamp(16px,4vw,22px) Consolas,monospace;letter-spacing:1px;border:1px solid #bdc9de;margin:9px 0 14px}button,select{background:#edf1f9;color:#244164;cursor:pointer}button:hover{filter:brightness(.95)}button:disabled{opacity:.45;cursor:default}#go{background:#2456da;color:white;flex:1;font-weight:bold}#count,#note,footer{font-size:13px}#note{color:#526680;margin:14px 0 0}figure{margin:20px 0;background:white;text-align:center;border-radius:18px;overflow:hidden}canvas{width:100%;display:block}figcaption{padding:15px 0 0;color:#53657e;font-size:14px}nav{justify-content:center}footer{margin-top:22px;text-align:center}figure:fullscreen{display:flex;flex-direction:column;justify-content:center;align-items:center;margin:0;border-radius:0}figure:fullscreen canvas{width:min(90vw,220vh)}#back{display:none}figure:fullscreen #back{display:block}
+@media print{body,main{background:white;margin:0;padding:0}main>:not(figure),figcaption,#back{display:none!important}figure{width:85.6mm;height:54mm;border:1px dashed #aaa;display:grid;align-items:center;border-radius:3mm;break-inside:avoid}}
+#font{font:inherit;letter-spacing:normal;padding:8px}#fonts{padding:12px 16px;background:#eaf0fb;border-radius:14px;margin-bottom:18px}#fonts p{margin:0;font-size:14px}#fontStatus{font-size:14px;color:#215985}button{min-height:44px}
+</style><main><header>APPLE GIFT CARD <small>● Processed locally</small></header>
+<h1>Gift Card Scanner</h1><p>On your iPhone, open the App Store, tap your profile picture, then choose Redeem Gift Card or Code → Use Camera.</p>
+<div id="fonts"><label for="font">Scan font</label>
+<p>Choose a Scancardium font file or your original GiftCard.html. The file stays on this device.</p>
+<input type="file" id="font" accept=".ttf,.otf,.html"><div role="status" id="fontStatus">Checking for an installed font…</div></div>
+<section><div class="row"><label for="code">16-character redemption code</label><span id="count">0 / 16</span></div>
+<input id="code" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Enter your code" maxlength="80">
+<div class="row"><button id="go" disabled>Generate image</button><button id="clearBtn">Clear</button><select id="shape" aria-label="Frame ratio"><option value="4">Wide 4:1</option><option value="3">Compact 3:1</option></select></div>
+<div id="note" role="status">Loading font…</div></section>
+<figure id="preview"><figcaption id="caption">Sample only · No monetary value</figcaption><canvas width="2700" height="900"></canvas><button id="back">Exit full screen</button></figure>
+<nav><button id="full">Full screen</button><button id="save" disabled>Save PNG</button><button id="printBtn" disabled>Print card</button></nav>
+<footer>Keep exported images and printouts private. Scanning a gift on your own account may redeem it.<br>Independent tool. No affiliation with Apple. This page cannot check balances or redeem codes.</footer></main>
+<script>
+const $=s=>document.querySelector(s), c=$('canvas'),ctx=c.getContext('2d'),field=$('#code'),note=$('#note'),go=$('#go'),shape=$('#shape');
+let ready=false,shown=false;
+function normalized(){return field.value.replace(/[\s-]/g,'').replace(/[a-z]/g,x=>x.toUpperCase())}
+function draw(real){
+shown=real;$('#preview').hidden=!ready;$('#full').disabled=!ready;$('#save').disabled=$('#printBtn').disabled=!real;
+$('#caption').textContent=real?'Keep the entire black frame in view.':'Sample only · No monetary value';
+const h=600,w=h*Number(shape.value),x=1350-w/2,t=27;
+ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);if(!ready)return;
+ctx.fillStyle='black';ctx.fillRect(x,150,w,h);ctx.fillStyle='white';ctx.fillRect(x+t,150+t,w-2*t,h-2*t);
+ctx.fillStyle='black';ctx.font='204px Scan';ctx.textAlign='center';
+const str=real?normalized():'XXXXXXXXXXXXXXXX',m=ctx.measureText(str);
+ctx.fillText(str,1350,450+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2,w-156)
+}
+function update(){
+const v=normalized(),valid=/^[A-Z0-9]{16}$/.test(v);
+$('#count').textContent=v.length+' / 16';go.disabled=!ready||!valid;
+if(ready)note.textContent=!v?'Spaces and hyphens are ignored. A sample appears below.':valid?'Press Enter or select Generate image.':'Use exactly 16 letters (A–Z) or digits (0–9).';
+draw(false)
+}
+function reset(){field.value='';update()}
+field.oninput=update;field.onkeydown=e=>{if(e.key==='Enter')go.click()};
+go.onclick=()=>{draw(true);note.textContent='If scanning fails, switch frame ratios or enter the code manually in the App Store.'};
+shape.onchange=()=>draw(shown);$('#clearBtn').onclick=()=>{reset();field.focus()};
+$('#full').onclick=()=>$('#preview').requestFullscreen().catch(()=>note.textContent='Use browser zoom to enlarge the image.');
+$('#back').onclick=()=>document.exitFullscreen();
+$('#save').onclick=()=>{if(!shown)return;const a=document.createElement('a');a.download='GiftCard.png';a.href=c.toDataURL();a.click()};
+$('#printBtn').onclick=()=>{if(shown)window.print()};
+window.onpagehide=reset;reset();
+const picker=$('#font'), statusBox=$('#fontStatus');
+let currentFont,version=0;
+async function loadFont(file){
+  const ticket=++version;
+  ready=false;
+  update();
+  note.textContent='Load Scancardium to enable image generation.';
+  try {
+    let source='local("Scancardium"), local("Scancardium Regular")';
+    if(file){
+      if(file.size>5000000)throw Error();
+      if(/\.html$/i.test(file.name)){
+        const match=(await file.text()).match(/data:font\/ttf;base64,([A-Za-z0-9+/=]+)/);
+        if(!match)throw Error();
+        source=Uint8Array.from(atob(match[1]),ch=>ch.charCodeAt(0)).buffer;
+      }else source=await file.arrayBuffer();
+    }
+    const face=await new FontFace('Scan',source).load();
+    if(ticket!==version)return;
+    if(currentFont)document.fonts.delete(currentFont);
+    document.fonts.add(face);
+    currentFont=face;
+    statusBox.textContent=file?'Local font loaded. Use Scancardium for best results.':'Installed Scancardium font loaded.';
+    ready=true;
+    update();
+  }catch{
+    if(ticket===version)statusBox.textContent=file?'Could not read the font. Try a valid TTF, OTF or the original GiftCard.html.':'No installed font detected. Choose a local file above.';
+  }
+}
+picker.onchange=()=>loadFont(picker.files[0]);
+loadFont();
+</script></html>
